@@ -653,8 +653,12 @@ DisplayError HWDeviceDRM::PopulateDisplayAttributes(uint32_t index) {
     mm_width = connector_info_.mmWidth;
     mm_height = connector_info_.mmHeight;
     topology = connector_info_.modes[index].topology;
-    if (mode.flags & DRM_MODE_FLAG_CMD_MODE_PANEL) {
-      display_attributes_[index].smart_panel = true;
+    const uint32_t panel_mode_flags = DRM_MODE_FLAG_CMD_MODE_PANEL | DRM_MODE_FLAG_VID_MODE_PANEL;
+    if (mode.flags & panel_mode_flags) {
+      display_attributes_[index].smart_panel = (mode.flags & DRM_MODE_FLAG_CMD_MODE_PANEL) != 0;
+    } else if (connector_info_.type == DRM_MODE_CONNECTOR_DSI) {
+      display_attributes_[index].smart_panel =
+          connector_info_.panel_mode == sde_drm::DRMPanelMode::COMMAND;
     }
   }
 
